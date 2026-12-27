@@ -1,4 +1,4 @@
-# Broadwell Vulkan: HasVK on WDDM for the Intel Iris 6100 (I'm too lazy even use AI to replace Iris 6100 with HD Graphics 5500)
+# Broadwell Vulkan: HasVK on WDDM for the Intel Iris 6100 
 
 An experimental Vulkan 1.3 driver (ICD) for Windows x64, built from Mesa HasVK
 26.2.7. It runs on top of Intel's stock WDDM kernel driver `20.19.15.5171` on
