@@ -459,9 +459,12 @@ VKAPI_ATTR VkResult VKAPI_CALL anv_CreateInstance(const VkInstanceCreateInfo *in
    static VkInstanceCreateInfo info_copy;
    static VkApplicationInfo app_copy;
    { FILE *tf; if ((tf = fopen("C:\\ProgramData\\anv_trace.log", "ab"))) {
-       fprintf(tf, "CREATE enter info=%p appinfo=%p api=0x%X name=%p appver=0x%X sType=0x%X\n", (const void*)info,
+       fprintf(tf, "CREATE enter info=%p appinfo=%p api=0x%X (sizeof VkApplicationInfo=%u, offsetof apiVersion=%u, offsetof pName=%u, sizeof InstanceCreateInfo=%u)\n", (const void*)info,
                info ? (const void*)info->pApplicationInfo : NULL,
                (info && info->pApplicationInfo) ? (unsigned)info->pApplicationInfo->apiVersion : 0u,
+               (unsigned)sizeof(VkApplicationInfo), (unsigned)offsetof(VkApplicationInfo, apiVersion),
+               (unsigned)offsetof(VkApplicationInfo, pApplicationName),
+               (unsigned)(info ? sizeof(*info) : 0u));
                (info && info->pApplicationInfo) ? (const void*)info->pApplicationInfo->pApplicationName : NULL,
                (info && info->pApplicationInfo) ? (unsigned)info->pApplicationInfo->applicationVersion : 0u,
                (info && info->pApplicationInfo) ? (unsigned)info->pApplicationInfo->sType : 0u);
