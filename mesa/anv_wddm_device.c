@@ -465,9 +465,6 @@ VKAPI_ATTR VkResult VKAPI_CALL anv_CreateInstance(const VkInstanceCreateInfo *in
                (unsigned)sizeof(VkApplicationInfo), (unsigned)offsetof(VkApplicationInfo, apiVersion),
                (unsigned)offsetof(VkApplicationInfo, pApplicationName),
                (unsigned)(info ? sizeof(*info) : 0u));
-               (info && info->pApplicationInfo) ? (const void*)info->pApplicationInfo->pApplicationName : NULL,
-               (info && info->pApplicationInfo) ? (unsigned)info->pApplicationInfo->applicationVersion : 0u,
-               (info && info->pApplicationInfo) ? (unsigned)info->pApplicationInfo->sType : 0u);
        if (info && info->pApplicationInfo) {
           const unsigned char *p = (const unsigned char *)info->pApplicationInfo;
           fprintf(tf, "APPIBYTES: %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X\n",
