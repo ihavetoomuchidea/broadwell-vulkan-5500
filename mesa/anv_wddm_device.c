@@ -1134,7 +1134,16 @@ VKAPI_ATTR VkResult VKAPI_CALL anv_CreateGraphicsPipelines(VkDevice device, VkPi
 VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL anv_GetDeviceProcAddr(VkDevice handle, const char *name)
 { ANV_FROM_HANDLE(anv_device, device, handle); return vk_device_get_proc_addr(&device->vk, name); }
 VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL anv_GetInstanceProcAddr(VkInstance handle, const char *name)
-{ ANV_FROM_HANDLE(anv_instance, instance, handle); return vk_instance_get_proc_addr(instance ? &instance->vk : NULL, &anv_instance_entrypoints, name); }
+{
+   ANV_FROM_HANDLE(anv_instance, instance, handle);
+   /* Route vkCreateInstance to our shim anv_CreateInstance instead of the common
+    * runtime's vk_common_CreateInstance: the common path crashes (CRT AV) whenever
+    * pApplicationInfo->apiVersion != 0, and the shim zeroes the apiVersion before
+    * delegating. Nothing else here reads the client apiVersion. */
+   if (!instance && name && strcmp(name, "vkCreateInstance") == 0)
+      return (PFN_vkVoidFunction)anv_CreateInstance;
+   return vk_instance_get_proc_addr(instance ? &instance->vk : NULL, &anv_instance_entrypoints, name);
+}
 PUBLIC VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vk_icdGetInstanceProcAddr(VkInstance instance, const char *name)
 { return anv_GetInstanceProcAddr(instance, name); }
 PUBLIC int hasvk_wddm_icd_query_stats(VkDevice handle, uint64_t *completed, uint64_t *stamp)
