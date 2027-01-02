@@ -475,8 +475,8 @@ VKAPI_ATTR VkResult VKAPI_CALL anv_CreateInstance(const VkInstanceCreateInfo *in
        fclose(tf); } }
    if (info && info->pApplicationInfo) {
       info_copy = *info;
-      app_copy = *info->pApplicationInfo;
-      app_copy.apiVersion = 0;
+      memset(&app_copy, 0, sizeof(app_copy));
+      app_copy.sType = info->pApplicationInfo->sType;
       info_copy.pApplicationInfo = &app_copy;
       info = &info_copy;
       { FILE *tf; if ((tf = fopen("C:\\ProgramData\\anv_trace.log", "ab"))) {
