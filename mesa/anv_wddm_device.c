@@ -459,10 +459,19 @@ VKAPI_ATTR VkResult VKAPI_CALL anv_CreateInstance(const VkInstanceCreateInfo *in
    static VkInstanceCreateInfo info_copy;
    static VkApplicationInfo app_copy;
    { FILE *tf; if ((tf = fopen("C:\\ProgramData\\anv_trace.log", "ab"))) {
-       fprintf(tf, "CREATE enter info=%p appinfo=%p api=0x%X name=%p\n", (const void*)info,
+       fprintf(tf, "CREATE enter info=%p appinfo=%p api=0x%X name=%p appver=0x%X sType=0x%X\n", (const void*)info,
                info ? (const void*)info->pApplicationInfo : NULL,
                (info && info->pApplicationInfo) ? (unsigned)info->pApplicationInfo->apiVersion : 0u,
-               (info && info->pApplicationInfo) ? (const void*)info->pApplicationInfo->pApplicationName : NULL);
+               (info && info->pApplicationInfo) ? (const void*)info->pApplicationInfo->pApplicationName : NULL,
+               (info && info->pApplicationInfo) ? (unsigned)info->pApplicationInfo->applicationVersion : 0u,
+               (info && info->pApplicationInfo) ? (unsigned)info->pApplicationInfo->sType : 0u);
+       if (info && info->pApplicationInfo) {
+          const unsigned char *p = (const unsigned char *)info->pApplicationInfo;
+          fprintf(tf, "APPIBYTES: %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X\n",
+             p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7],p[8],p[9],p[10],p[11],p[12],p[13],p[14],p[15],
+             p[16],p[17],p[18],p[19],p[20],p[21],p[22],p[23],p[24],p[25],p[26],p[27],p[28],p[29],p[30],p[31],
+             p[32],p[33],p[34],p[35],p[36],p[37],p[38],p[39]);
+       }
        fclose(tf); } }
    if (info && info->pApplicationInfo) {
       info_copy = *info;
