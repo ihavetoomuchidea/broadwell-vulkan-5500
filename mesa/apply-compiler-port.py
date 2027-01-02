@@ -2015,6 +2015,7 @@ edit("include/drm-uapi/drm_fourcc.h", [
 owned_sources = {
     'src/intel/vulkan_hasvk/anv_wddm_compat.h': (ROOT / 'mesa/anv_wddm_compat.h').read_text(encoding='utf-8'),
     'src/intel/vulkan_hasvk/anv_wddm_device.c': (ROOT / 'mesa/anv_wddm_device.c').read_text(encoding='utf-8'),
+    'src/vulkan/runtime/vk_instance.c': (ROOT / 'mesa/vk_instance.c').read_text(encoding='utf-8'),
     'src/intel/vulkan_hasvk/anv_wddm.h': (ROOT / 'mesa/anv_wddm.h').read_text(encoding='utf-8'),
     'src/intel/vulkan_hasvk/anv_wddm_memory.c': (ROOT / 'mesa/anv_wddm_memory.c').read_text(encoding='utf-8'),
     'src/intel/vulkan_hasvk/anv_wddm_allocator.h': (ROOT / 'mesa/anv_wddm_allocator.h').read_text(encoding='utf-8'),
