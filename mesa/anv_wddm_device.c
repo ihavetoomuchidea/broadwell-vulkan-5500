@@ -456,7 +456,7 @@ VKAPI_ATTR VkResult VKAPI_CALL anv_CreateInstance(const VkInstanceCreateInfo *in
     * (apply_upstream_capabilities sets 1.3). */
    VkInstanceCreateInfo info_copy;
    VkApplicationInfo app_copy;
-   if (info && info->pApplicationInfo && info->pApplicationInfo->apiVersion != 0) {
+   if (info && info->pApplicationInfo) {
       info_copy = *info;
       app_copy = *info->pApplicationInfo;
       app_copy.apiVersion = 0;
