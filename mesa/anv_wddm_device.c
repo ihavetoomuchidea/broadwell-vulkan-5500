@@ -458,21 +458,32 @@ VKAPI_ATTR VkResult VKAPI_CALL anv_CreateInstance(const VkInstanceCreateInfo *in
     * call (observed CRT strncat on dead stack memory when locals were used). */
    static VkInstanceCreateInfo info_copy;
    static VkApplicationInfo app_copy;
+   { FILE *tf; if ((tf = fopen("C:\\ProgramData\\anv_trace.log", "ab"))) {
+       fprintf(tf, "CREATE enter info=%p appinfo=%p api=0x%X name=%p\n", (const void*)info,
+               info ? (const void*)info->pApplicationInfo : NULL,
+               (info && info->pApplicationInfo) ? (unsigned)info->pApplicationInfo->apiVersion : 0u,
+               (info && info->pApplicationInfo) ? (const void*)info->pApplicationInfo->pApplicationName : NULL);
+       fclose(tf); } }
    if (info && info->pApplicationInfo) {
       info_copy = *info;
       app_copy = *info->pApplicationInfo;
       app_copy.apiVersion = 0;
       info_copy.pApplicationInfo = &app_copy;
       info = &info_copy;
+      { FILE *tf; if ((tf = fopen("C:\\ProgramData\\anv_trace.log", "ab"))) {
+          fprintf(tf, "CREATE zeroed ok, delegating\n"); fclose(tf); } }
    }
    struct anv_instance *instance = vk_zalloc(allocator, sizeof(*instance), 8, VK_SYSTEM_ALLOCATION_SCOPE_INSTANCE);
    if (!instance) return VK_ERROR_OUT_OF_HOST_MEMORY;
+   { FILE *tf; if ((tf = fopen("C:\\ProgramData\\anv_trace.log", "ab"))) { fprintf(tf, "CREATE zalloc ok\n"); fclose(tf); } }
    struct vk_instance_dispatch_table dispatch;
    vk_instance_dispatch_table_from_entrypoints(&dispatch, &anv_instance_entrypoints, true);
 #ifdef HASVK_WDDM_GRAPHICS
    vk_instance_dispatch_table_from_entrypoints(&dispatch, &wsi_instance_entrypoints, false);
 #endif
    VkResult result = vk_instance_init(&instance->vk, &instance_extensions, &dispatch, info, allocator);
+   { FILE *tf; if ((tf = fopen("C:\\ProgramData\\anv_trace.log", "ab"))) {
+       fprintf(tf, "CREATE vk_instance_init hr=0x%X\n", (unsigned)result); fclose(tf); } }
    if (result != VK_SUCCESS) { vk_free(allocator, instance); return result; }
    instance->vk.physical_devices.enumerate = enumerate;
    instance->vk.physical_devices.destroy = physical_destroy;
@@ -1143,7 +1154,7 @@ VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL anv_GetInstanceProcAddr(VkInstance hand
     * pApplicationInfo->apiVersion != 0, and the shim zeroes the apiVersion before
     * delegating. Nothing else here reads the client apiVersion. */
    if (!instance && name && strcmp(name, "vkCreateInstance") == 0)
-      return (PFN_vkVoidFunction)anv_CreateInstance;
+      { FILE *tf; if ((tf = fopen("C:\\ProgramData\\anv_trace.log", "ab"))) { fprintf(tf, "GIPA routed to shim\n"); fclose(tf); } return (PFN_vkVoidFunction)anv_CreateInstance; }
    return vk_instance_get_proc_addr(instance ? &instance->vk : NULL, &anv_instance_entrypoints, name);
 }
 PUBLIC VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vk_icdGetInstanceProcAddr(VkInstance instance, const char *name)
