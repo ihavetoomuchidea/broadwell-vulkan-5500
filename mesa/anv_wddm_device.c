@@ -447,6 +447,22 @@ VKAPI_ATTR VkResult VKAPI_CALL anv_CreateInstance(const VkInstanceCreateInfo *in
 {
    *out = VK_NULL_HANDLE;
    if (!allocator) allocator = vk_default_allocator();
+   /* WORKAROUND(apiVersion-AV): the common runtime's vk_instance_init crashes in the
+    * CRT (strncat on a garbage pointer) whenever pApplicationInfo->apiVersion != 0.
+    * Repro: direct vk_icdGetInstanceProcAddr->vkCreateInstance probe - instance OK
+    * with apiVersion=0, AV 0xC0000005 with any non-zero apiVersion (1.0/1.1/1.2/1.3).
+    * Nothing in this shim reads the client apiVersion afterwards, so hand the runtime
+    * a zeroed copy; the real reported version comes from device properties
+    * (apply_upstream_capabilities sets 1.3). */
+   VkInstanceCreateInfo info_copy;
+   VkApplicationInfo app_copy;
+   if (info && info->pApplicationInfo && info->pApplicationInfo->apiVersion != 0) {
+      info_copy = *info;
+      app_copy = *info->pApplicationInfo;
+      app_copy.apiVersion = 0;
+      info_copy.pApplicationInfo = &app_copy;
+      info = &info_copy;
+   }
    struct anv_instance *instance = vk_zalloc(allocator, sizeof(*instance), 8, VK_SYSTEM_ALLOCATION_SCOPE_INSTANCE);
    if (!instance) return VK_ERROR_OUT_OF_HOST_MEMORY;
    struct vk_instance_dispatch_table dispatch;
