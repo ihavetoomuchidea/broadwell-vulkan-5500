@@ -454,8 +454,10 @@ VKAPI_ATTR VkResult VKAPI_CALL anv_CreateInstance(const VkInstanceCreateInfo *in
     * Nothing in this shim reads the client apiVersion afterwards, so hand the runtime
     * a zeroed copy; the real reported version comes from device properties
     * (apply_upstream_capabilities sets 1.3). */
-   VkInstanceCreateInfo info_copy;
-   VkApplicationInfo app_copy;
+   /* STATIC copies: vk_instance_init retains pointers into pApplicationInfo beyond the
+    * call (observed CRT strncat on dead stack memory when locals were used). */
+   static VkInstanceCreateInfo info_copy;
+   static VkApplicationInfo app_copy;
    if (info && info->pApplicationInfo) {
       info_copy = *info;
       app_copy = *info->pApplicationInfo;
