@@ -28,6 +28,22 @@ uint64_t canonical(uint64_t address)
 }
 
 Device::Device() : Device(4 /* D3DKMT_CLIENTHINT_VULKAN */, {}, true) {}
+static HRESULT create_system_dxgi_factory(IDXGIFactory1 **out)
+{
+   /* Absolute path to the OS dxgi: a d3d11-on-vk proxy named dxgi.dll in the app
+    * directory would otherwise be resolved here and recurse back into this ICD
+    * (stack overflow at instance init). */
+   wchar_t path[MAX_PATH];
+   const UINT n = GetSystemDirectoryW(path, MAX_PATH);
+   if (!n || n + 10 >= MAX_PATH) return E_FAIL;
+   wcscpy_s(path + n, MAX_PATH - n, L"\\dxgi.dll");
+   const HMODULE mod = LoadLibraryW(path);
+   if (!mod) return E_FAIL;
+   const auto fn = reinterpret_cast<HRESULT(WINAPI *)(REFIID, void **)>(
+      reinterpret_cast<void *>(GetProcAddress(mod, "CreateDXGIFactory1")));
+   if (!fn) return E_FAIL;
+   return fn(__uuidof(IDXGIFactory1), reinterpret_cast<void **>(out));
+}
 Device::Device(uint32_t client_hint, std::vector<uint8_t> context_private, bool presentable_context)
 {
    try {
@@ -39,7 +55,7 @@ Device::Device(uint32_t client_hint, std::vector<uint8_t> context_private, bool 
          memcpy(context_private.data(), &pointer, 8); memcpy(context_private.data() + 12, &bytes, 4); memcpy(context_private.data() + 20, &flags, 4);
       }
       ComPtr<IDXGIFactory1> factory;
-      check(CreateDXGIFactory1(IID_PPV_ARGS(&factory)), "CreateDXGIFactory1");
+      check(create_system_dxgi_factory(&factory), "CreateDXGIFactory1");
       LUID luid{};
       bool found = false;
       UINT found_device_id = 0;
